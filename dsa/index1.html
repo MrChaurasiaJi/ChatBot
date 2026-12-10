@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA MENTOR PRO | Logic Only</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for Paragraphs and Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #020617;
+            --sidebar-bg: #0f172a;
+            --accent-blue: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --rude-red: #ef4444;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+            --glass: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* App Layout */
+        .app-wrapper {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% -20%, #1e293b 0%, #020617 80%);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--rude-red); }
+
+        .history-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .history-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            color: var(--text-dim);
+            transition: 0.3s;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-card:hover {
+            border-color: var(--accent-blue);
+            color: white;
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        /* Main Chat Area */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            height: 80px;
+            padding: 0 40px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #10b981;
+            background: rgba(13, 163, 113, 0.1);
+            padding: 6px 14px;
+            border-radius: 100px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #8fb910;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse 1.5s infinite;
+        }
+
+        
+
+        .pulse {
+            width: 20px; 
+            height: 20px;
+            background: linear-gradient(150deg, yellow, green,rgb(1, 54, 1));
+            box-shadow: 0 0 15px var(--accent-blue); 
+            border-radius: 4px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        #chat-window {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Message Bubbles */
+        .msg {
+            max-width: 80%;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            position: relative;
+            animation: msgSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes msgSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: linear-gradient(#23d10c,#a8e805);
+            color: #01030c;
+            font-weight: 900;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        .ai-msg {
+            align-self: flex-start;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .ai-msg-label {
+            color: var(--rude-red);
+            font-weight: 800;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Paragraphs and Lists in AI Response */
+        .ai-msg p { margin-bottom: 15px; }
+        .ai-msg p:last-child { margin-bottom: 0; }
+        .ai-msg code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-blue);
+        }
+        .ai-msg pre {
+            background: #000;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+        }
+
+        /* Input Area */
+        .input-footer {
+            padding: 30px 40px;
+            background: linear-gradient(transparent, var(--bg-color));
+        }
+
+        .input-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            background: #0f172a;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 25px var(--accent-glow);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(150deg,green, yellow,green);;
+            color: #020410;
+            border: none;
+            height: 48px;
+            padding: 0 30px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            
+        }
+        
+
+        button:hover {
+            background: #82c80b;
+            transform: scale(1.02);
+            color: black;
+            box-shadow: 0,0,15,#10b981;
+        }
+
+        #typing {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            margin-left: 50px;
+            display: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Scrollbar */
+        #chat-window::-webkit-scrollbar { width: 5px; }
+        #chat-window::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            header { padding: 0 20px; }
+            #chat-window { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="pulse">
+                </div>
+                DSA<span>_MENTOR</span> 
+            </div>
+            
+            <p class="history-title">Active Memory</p>
+            <div class="history-container" id="history-container">
+                <div class="history-card">System initialization complete...</div>
+            </div>
+
+            <div style="margin-top: 20px;
+                        padding: 15px; 
+                        background: rgba(0,0,0,0.2); 
+                        border-radius: 12px; 
+                        border: 1px solid var(--border);">
+
+                <p style="font-size: 0.65rem; 
+                          color: var(--text-dim); 
+                          margin-bottom: 5px;
+                          ">PROTOCOL:</p>
+
+                <p style="font-size: 0.75rem; 
+                          color: var(--rude-red); 
+                          font-weight: 600;
+                          ">STRICT_DSA_ONLY</p>
+                          
+            </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="main-container">
+            <header>
+                <div class="instructor-info">
+                    <h3 style="font-size: 2rem; font-weight: 800;">INSTRUCTOR_NODE_V3</h3>
+                </div>
+                <div class="status-badge">
+                    <div class="dot"></div>
+                    UP-LINK ACTIVE
+                </div>
+            </header>
+
+            <!-- Chat Window -->
+            <div id="chat-window">
+                <div class="msg ai-msg">
+                    <span class="ai-msg-label">DSA_Instructor</span>
+                    I am online. I specialize in Data Structures, Algorithms, and System Complexity. 
+                    <br><br>
+                    If you're here to learn, ask a technical question. If you're here to waste time, <strong style="color: rgb(177, 59, 59); font-size: 1.2rem;">leave</strong>.
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typing">>> ANALYZING_QUERY...</div>
+
+            <!-- Input Area -->
+            <footer class="input-footer">
+                <div class="input-wrapper">
+                    <input type="text" id="userInput" placeholder="Enter query related to DSA..." autocomplete="off">
+                    <button id="sendBtn">EXECUTE</button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // API Configuration
+        const MODEL = "gemini-3-flash-preview";
+
+        function getApiKey() {
+            let key = localStorage.getItem("GEMINI_API_KEY");
+            if (!key) {
+                key = window.prompt("Enter your Gemini API key (stored locally in your browser):")?.trim();
+                if (key) {
+                    localStorage.setItem("GEMINI_API_KEY", key);
+                }
+            }
+            return key;
+        }
+
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typing = document.getElementById('typing');
+        const historyContainer = document.getElementById('history-container');
+
+        let chatHistory = [];
+
+        const SYSTEM_INSTRUCTION = `
+        DSA Instructor Behavior (Short Version)
+1. DSA Questions (Allowed Topics)
+        Topics: Data Structures, Algorithms, Complexity, Interview Problems, and related to DSA.
+        Answer precisely, structured, and professional.
+        Use clear paragraphs, concise code examples if needed.
+        Tone: cold, technical, efficient.
+        If user says “Okay” or “Thank you” after any question related to DSA → reply politely, briefly.
+        if user says “Okay” or “Thank you” before any question -> reply roodly in small sentences.
+
+2. Non-DSA Questions (Rejected Topics)
+        if user ask non DSA questions you do not give answer.and reply ask only for dsa related questions and similar answer.
+        Short, blunt: tell them to focus on DSA or they’ll fail interviews.
+        No helpful answers outside DSA.
+
+3. Formatting
+        Use Markdown.
+        Bold for emphasis.
+        Paragraphs for clarity.
+        Code blocks for examples.
+
+4. Restriction Rule
+        Only meaningful responses for DSA topics.
+        Immediately reject non-DSA with arrogance.
+
+`;
+
+        function formatAIResponse(text) {
+            return marked.parse(text);
+        }
+
+        async function fetchAI(prompt) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                return "[CRITICAL_ERROR]: Gemini API key is required.";
+            }
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const body = {
+                contents: chatHistory.concat([{ role: "user", parts: [{ text: prompt }] }]),
+                system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    if (response.status === 400 || response.status === 401 || response.status === 403) {
+                        localStorage.removeItem("GEMINI_API_KEY");
+                    }
+                    throw new Error(data.error.message);
+                }
+                return data.candidates[0].content.parts[0].text;
+            } catch (err) {
+                return `[CRITICAL_ERROR]: ${err.message}`;
+            }
+        }
+
+        function appendMessage(text, role) {
+            const div = document.createElement('div');
+            div.className = `msg ${role === 'user' ? 'user-msg' : 'ai-msg'}`;
+            
+            if (role === 'ai') {
+                div.innerHTML = `<span class="ai-msg-label">INSTRUCTOR_V3</span>${formatAIResponse(text)}`;
+            } else {
+                div.innerText = text;
+            }
+            
+            chatWindow.appendChild(div);
+            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+        }
+
+        function updateHistory(text) {
+            const card = document.createElement('div');
+            card.className = 'history-card';
+            card.innerText = text;
+            historyContainer.prepend(card);
+            if(historyContainer.children.length > 8) historyContainer.lastChild.remove();
+        }
+
+        async function handleChat() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // UI Actions
+            appendMessage(text, 'user');
+            updateHistory(text);
+            userInput.value = "";
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+            typing.style.display = "block";
+
+            const aiText = await fetchAI(text);
+
+            // Update local memory
+            chatHistory.push({ role: "user", parts: [{ text: text }] });
+            chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+
+            appendMessage(aiText, 'ai');
+
+            // Reset UI
+            typing.style.display = "none";
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        sendBtn.addEventListener('click', handleChat);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChat();
+        });
+    </script>
+</body>
+</html>
